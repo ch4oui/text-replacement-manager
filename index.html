@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Text Replacement Manager</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light;color:#172624;background:#f2f5f2;font-synthesis:none;text-rendering:optimizeLegibility;--canvas:#f2f5f2;--surface:#fff;--surface-soft:#f7f9f7;--surface-deep:#eaf1ed;--ink:#172624;--muted:#60706b;--line:#dce6e0;--line-strong:#c7d6ce;--accent:#117a68;--accent-strong:#0d6257;--accent-soft:#e5f3ed;--accent-ink:#0c6659;--danger:#a73943;--danger-soft:#fff0f1;--amber:#fff2d6;--shadow:0 14px 42px #233c3010;--shadow-hover:0 16px 38px #1e493014;--radius:16px}
+:root[data-theme="dark"]{color-scheme:dark;color:#e8f0eb;background:#101815;--canvas:#101815;--surface:#18221e;--surface-soft:#1d2a24;--surface-deep:#24382f;--ink:#e8f0eb;--muted:#a9b8af;--line:#35463e;--line-strong:#496057;--accent:#72d4b4;--accent-strong:#96e6c8;--accent-soft:#20392e;--accent-ink:#a5edd0;--danger:#ff9298;--danger-soft:#40292b;--amber:#43371f;--shadow:0 14px 42px #0003;--shadow-hover:0 16px 38px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;background:radial-gradient(850px 460px at 92% -8%,#dcefe5 0,transparent 67%),var(--canvas);color:var(--ink);font-size:14px;line-height:1.5}button,input,select,textarea{font:inherit}button{color:inherit}a{color:inherit}svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #42b49b88;outline-offset:2px}
+.shell{width:min(1580px,100%);margin:0 auto;padding:18px clamp(18px,3.8vw,56px) 48px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 0 17px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #ffffff50;border-radius:13px;background:linear-gradient(145deg,#168773,#0b594e);box-shadow:0 6px 16px #0e6f5b2b;color:#fff;font-size:23px;line-height:1}.brand-copy{display:grid;gap:1px}.brand-copy strong{font-size:14px;font-weight:750;letter-spacing:-.01em}.brand-copy small{color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.14em}.topbar-actions{display:flex;align-items:center;gap:10px}.local-pill,.github-link{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:650;text-decoration:none}.local-dot{width:7px;height:7px;border-radius:50%;background:#21a57d;box-shadow:0 0 0 3px #21a57d1c}.github-link{color:var(--ink);transition:background .16s ease,border-color .16s ease}.github-link:hover{border-color:var(--line-strong);background:var(--surface-soft)}.github-link span{color:var(--accent);font-size:14px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:680;line-height:1.2;white-space:nowrap;cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease}.btn:hover{border-color:var(--line-strong);background:var(--surface-soft)}.btn:active{transform:translateY(1px)}.btn.primary{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 4px 11px #0d725e25}.btn.primary:hover{border-color:var(--accent-strong);background:var(--accent-strong)}:root[data-theme="dark"] .btn.primary{color:#10251e}.theme-btn{min-height:36px;padding:7px 10px;color:var(--muted)}
+.workspace-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:30px 0 22px}.intro-copy{max-width:760px}.intro-kicker{display:flex;align-items:center;gap:9px;margin-bottom:9px;color:var(--accent-ink);font-size:10px;font-weight:800;letter-spacing:.14em}.kicker-line{width:20px;height:2px;border-radius:2px;background:var(--accent)}.example-tag{padding:3px 7px;border:1px solid #badfd0;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);font-size:9px;letter-spacing:.08em}.workspace-intro h1{margin:0;color:var(--ink);font-size:clamp(28px,3vw,40px);font-weight:760;letter-spacing:-.045em;line-height:1.08}.sub{max-width:650px;margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.55}.metrics{display:flex;gap:9px;flex-shrink:0}.metric{display:flex;flex-direction:column;justify-content:center;min-width:112px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:0 2px 6px #20352c06}.metric span{color:var(--muted);font-size:9px;font-weight:780;letter-spacing:.11em}.metric b{margin-top:2px;color:var(--ink);font-size:21px;font-weight:760;line-height:1.1;font-variant-numeric:tabular-nums}
+.workspace-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.action-primary,.action-secondary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.action-button{min-height:42px;padding:9px 13px}.action-button svg{width:16px;height:16px}.export-button{border-color:#b9d8c9;background:var(--accent-soft);color:var(--accent-ink)}.export-button:hover{border-color:var(--accent);background:var(--surface-deep)}.action-secondary{gap:4px}.text-action{min-height:34px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer;transition:background .16s ease,color .16s ease}.text-action:hover{background:var(--surface-deep);color:var(--ink)}.danger-action{color:var(--danger)}.danger-action:hover{background:var(--danger-soft);color:var(--danger)}.action-divider{width:1px;height:21px;margin:0 5px;background:var(--line-strong)}.file-input{display:none}
+.context-strip{display:flex;align-items:center;gap:18px;margin:16px 0 18px;padding:12px 16px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:0 3px 12px #20352c06}.context-item{display:flex;align-items:center;gap:10px;min-width:0}.context-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font-size:17px}.context-item p{display:grid;gap:1px;margin:0;min-width:0}.context-item strong{font-size:11px;font-weight:750}.context-item p span{color:var(--muted);font-size:11px;line-height:1.35}.context-separator{width:1px;height:28px;flex:0 0 1px;background:var(--line)}
+.toolbar{margin:0 0 13px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}.filter-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.search-controls{display:grid;grid-template-columns:minmax(260px,1fr) minmax(180px,230px);gap:9px;flex:1}.search-wrap{position:relative;display:block;min-width:0}.search-wrap svg{position:absolute;top:50%;left:13px;width:17px;height:17px;transform:translateY(-50%);color:var(--muted);pointer-events:none}.field{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);color:var(--ink);font-size:13px;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}.field:hover{border-color:var(--line-strong)}.field:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px #1a90731a;outline:none}.search{padding-left:40px}.search::-webkit-search-cancel-button{cursor:pointer}.category-filter{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2360706b' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}.filter-label{padding:0 2px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.15em}.filter-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}.layout-control{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 7px 0 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}.layout-select{width:48px;min-height:27px;padding:3px 6px;border:0;background:transparent;color:var(--ink);font-size:11px;font-weight:750}.layout-select:focus{box-shadow:none}.section-width-toggle{display:flex;align-items:center;gap:7px;min-height:32px;padding:0 9px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;cursor:pointer}.section-width-toggle input{appearance:none;position:relative;width:30px;height:17px;margin:0;border:1px solid var(--line-strong);border-radius:99px;background:var(--line-strong);cursor:pointer;transition:background .16s ease,border-color .16s ease}.section-width-toggle input:before{content:"";position:absolute;top:1px;left:1px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .16s ease}.section-width-toggle input:checked{border-color:var(--accent);background:var(--accent)}.section-width-toggle input:checked:before{transform:translateX(13px)}.btn.small{min-height:32px;padding:6px 9px;border-radius:8px;font-size:10px}.clear-filters{margin-left:auto;color:var(--muted)}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 2px 9px;color:var(--muted);font-size:11px;font-weight:650}.list{display:flex;flex-direction:column;gap:12px}.section-row{display:grid;grid-template-columns:repeat(var(--section-count),minmax(0,1fr));align-items:start;gap:14px}.list[data-full-width-sections="true"] .section-row[data-expanded="true"]{grid-template-columns:1fr}.category-section{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:0 4px 16px #223a3208;transition:border-color .16s ease,box-shadow .16s ease}.category-section:hover{border-color:var(--line-strong)}.category-heading{margin:0;padding:0;border:0;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.3;font-weight:750}.category-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:11px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}.category-toggle:hover{background:var(--surface-soft)}.category-toggle:focus-visible{position:relative;z-index:1;outline:3px solid #42b49b88;outline-offset:-3px;border-radius:12px}.category-title{flex:1}.category-heading .group-count{display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:24px;padding:0 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--muted);font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}.category-chevron{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--line);border-radius:8px;background:var(--surface-soft);color:var(--accent-ink);font-size:12px}.category-entries[hidden]{display:none}.category-entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 10px 10px}.list[data-card-columns="1"] .category-entries{grid-template-columns:1fr}.list[data-card-columns="3"] .category-entries{grid-template-columns:repeat(3,minmax(0,1fr))}.entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,130px) 32px;align-items:start;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}.entry:hover{border-color:var(--line-strong);background:var(--surface)}.entry:focus-within{border-color:#73bba7;box-shadow:0 0 0 3px #1a907313}.entry.removed{border-color:#e9bec2;background:var(--danger-soft)}.entry.review{border-color:#ead6a4;background:var(--amber)}.entry .trigger{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere;color:var(--ink);font:700 21px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.04em}.trigger .badge{display:inline-block;margin:5px 0 0;padding:3px 7px;border:1px solid #e6d3a0;border-radius:99px;background:var(--amber);color:#765817;font:700 9px/1.2 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.02em}.duplicate-badge[hidden]{display:none}.entry .category-select{grid-column:2;grid-row:1;justify-self:end;width:130px;max-width:100%;min-height:32px;padding:5px 7px;border-radius:8px;background:var(--surface);font-size:10px}.entry-actions{display:flex;grid-column:3;grid-row:1 / span 2;align-self:start;justify-content:flex-start;gap:5px;flex-direction:column;flex-wrap:nowrap}.entry-actions .btn{width:32px;min-height:32px;padding:0}.entry-actions .btn svg{width:14px;height:14px}.entry .preview-wrap{grid-column:1/3;grid-row:2;min-width:0}.preview{display:-webkit-box;max-height:3.15em;overflow:hidden;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;-webkit-box-orient:vertical;-webkit-line-clamp:2;cursor:pointer}.preview:hover,.shortcut-label:hover{color:var(--accent-ink)}.length{margin-top:5px;color:var(--muted);font-size:10px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}.count-unit{display:inline-block}.count-unit.warning{color:#b52837;text-shadow:0 0 7px #e04a5d44;font-weight:800}.inline-editor{display:grid;grid-column:1/-1;gap:7px;margin-top:1px;padding-top:11px;border-top:1px solid var(--line)}.inline-editor[hidden]{display:none}.small-note{color:var(--muted);font-size:10px;font-weight:650}.trigger-edit{width:100%;min-width:0;padding:6px 8px;border:1px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}.inline-expansion{min-height:5.8em;resize:none;line-height:1.45;white-space:pre-wrap;overflow-y:hidden}.inline-note{min-height:0;resize:none;line-height:1.35;white-space:pre-wrap;overflow-y:hidden}
+.empty{padding:50px 20px;border:1px dashed var(--line-strong);border-radius:16px;background:var(--surface);color:var(--muted);text-align:center}.footer{display:flex;align-items:flex-start;gap:10px;margin-top:20px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted)}.footer-mark{display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent-ink);font-size:15px}.footer p{margin:1px 0 0;font-size:11px;line-height:1.55}.footer strong{color:var(--ink)}
+.modal-backdrop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:#10231f88;backdrop-filter:blur(5px)}.modal-backdrop.open{display:flex}.modal{width:min(720px,100%);max-height:min(90vh,900px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 28px 90px #0004;color:var(--ink)}.modal h2{margin:0;font-size:22px;letter-spacing:-.035em}.modal .hint{margin:6px 0 18px;color:var(--muted);font-size:12px;line-height:1.5}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-row{display:flex;min-width:0;flex-direction:column;gap:6px}.form-row.full{grid-column:1/-1}.form-row label{color:var(--muted);font-size:11px;font-weight:750}.form-row textarea{resize:vertical;min-height:250px;line-height:1.5}.form-row input,.form-row select,.form-row textarea{width:100%;min-height:40px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);color:var(--ink);font-size:13px}.form-row .usecase{min-height:75px}.editor-box{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft)}.editor-box textarea{display:block;min-height:250px;margin:0;border:0!important;border-radius:0!important;background:transparent}.editor-counter{padding:8px 11px;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:11px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px}.modal-foot .right{display:flex;gap:8px}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.change-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.change-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}.change-card h3{margin:0 0 7px;color:var(--muted);font-size:10px;font-weight:750}.change-card p{margin:0;color:var(--ink);font-size:23px;font-weight:750}.change-list{max-height:42vh;overflow:auto;margin-top:12px;border-top:1px solid var(--line)}.change-item{padding:10px 2px;border-bottom:1px solid var(--line);font-size:11px;line-height:1.5}.change-item code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:750}.tag{display:inline-block;margin-right:5px;padding:2px 7px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink)}
+.back-to-top{position:fixed;right:22px;bottom:22px;z-index:40;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:#fff;box-shadow:0 8px 24px #173c3433;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}.back-to-top:hover{transform:translateY(-2px);box-shadow:0 11px 28px #173c3444}.back-to-top-left{left:22px;right:auto}.back-to-top svg{width:20px;height:20px}.back-to-top[hidden]{display:none}:root[data-theme="dark"] .back-to-top{color:#10251e}
+.toast{position:fixed;right:22px;bottom:20px;z-index:80;max-width:min(420px,calc(100vw - 32px));padding:11px 15px;border:1px solid #ffffff28;border-radius:11px;background:#173c34;color:#fff;font-size:12px;font-weight:650;box-shadow:0 16px 40px #0003;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease}.toast.show{opacity:1;transform:translateY(0)}.drag-overlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:18px;background:#10241db3;backdrop-filter:blur(4px)}.drag-overlay.open{display:flex}.drop-card{position:relative;width:min(460px,100%);padding:30px 26px 24px;border:2px dashed var(--accent);border-radius:20px;background:linear-gradient(155deg,var(--surface) 52%,var(--accent-soft));color:var(--ink);box-shadow:0 24px 70px #0005;text-align:center}.drop-card h2{margin:0 38px 9px;font-size:21px;line-height:1.25;letter-spacing:-.02em;font-weight:750}.drop-card p{max-width:350px;margin:0 auto;color:var(--muted);font-size:12px;line-height:1.5}.drop-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font:24px/1 sans-serif;cursor:pointer}.drop-icon{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 15px;border:1px solid #087f7222;border-radius:19px;background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 1px 0 #ffffff90}.drop-icon svg{width:27px;height:27px}.drop-icon[hidden],.import-actions[hidden]{display:none}.import-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}.import-actions .btn{min-height:40px;border-radius:10px}.import-actions .save-override{grid-column:1/-1}#mergeImport{border-color:var(--accent);background:var(--accent);color:#fff}#mergeImport:hover{border-color:var(--accent-strong);background:var(--accent-strong)}#overrideImport{border-color:color-mix(in srgb,var(--danger) 35%,var(--line));color:var(--danger)}#overrideImport:hover{background:var(--danger-soft)}:root[data-theme="dark"] #mergeImport{color:#10251e}
+:root[data-theme="dark"] body{background:radial-gradient(850px 460px at 92% -8%,#19372b 0,transparent 67%),var(--canvas)}:root[data-theme="dark"] .btn.primary{color:#10251e}:root[data-theme="dark"] .category-heading{background:var(--surface)}:root[data-theme="dark"] .entry.review{background:#302c20}:root[data-theme="dark"] .entry.removed{background:var(--danger-soft)}:root[data-theme="dark"] .trigger .badge{border-color:#66572e;background:var(--amber);color:#efd48c}:root[data-theme="dark"] .count-unit.warning{color:#ff858d;text-shadow:0 0 8px #ff596655}:root[data-theme="dark"] .drop-icon{box-shadow:inset 0 1px 0 #ffffff12}
+@media(max-width:1050px){.workspace-actions{align-items:flex-start;flex-direction:column}.action-secondary{width:100%;padding-top:7px;border-top:1px solid var(--line)}.workspace-intro{align-items:flex-start}.metrics{padding-top:6px}}
+@media(max-width:760px){.shell{padding:14px 16px 34px}.topbar{align-items:flex-start}.topbar-actions{gap:6px}.local-pill{display:none}.workspace-intro{flex-direction:column;gap:16px;padding:25px 0 18px}.metrics{width:100%;padding:0}.metric{flex:1;min-width:0}.action-primary{width:100%}.action-button{flex:1}.context-strip{align-items:flex-start;flex-direction:column;gap:10px}.context-separator{width:100%;height:1px;flex-basis:1px}.search-controls{grid-template-columns:minmax(0,1fr) minmax(150px,200px)}.filter-label{display:none}.filter-actions{gap:6px}.clear-filters{margin-left:0}.section-row{grid-template-columns:1fr}.category-entries{grid-template-columns:1fr}.list-head{align-items:flex-start}.entry{padding:12px}.modal{padding:20px}}
+@media(max-width:540px){.entry{grid-template-columns:minmax(0,1fr) minmax(0,110px) 32px}.entry .category-select{width:110px}.topbar{gap:8px}.brand{gap:8px}.brand-mark{width:36px;height:36px;border-radius:11px;font-size:21px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:8px}.github-link{min-height:34px;padding:0 8px}.theme-btn{width:35px;overflow:hidden;padding:0;font-size:0}.theme-btn:before{content:"◐";font-size:17px}.workspace-intro h1{font-size:30px}.workspace-actions{gap:9px}.action-primary{display:grid;grid-template-columns:1fr 1fr}.action-primary .export-button{grid-column:1/-1}.action-secondary{gap:2px}.text-action{font-size:10px}.search-controls{grid-template-columns:1fr}.filter-actions{align-items:stretch}.layout-control,.section-width-toggle{flex:1;justify-content:space-between}.layout-select{width:46px}.filter-actions .btn.small{flex:1}.form-grid{grid-template-columns:1fr}.form-row.full{grid-column:auto}.change-groups{grid-template-columns:1fr 1fr}.modal-foot{align-items:stretch;flex-direction:column}.modal-foot .right{justify-content:flex-end}.modal .hint{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Text Replacement Manager home"><span class="brand-mark" aria-hidden="true">⌘</span><span class="brand-copy"><strong>Text Replacement Manager</strong><small>MAC SHORTCUT WORKSPACE</small></span></a>
+    <div class="topbar-actions"><span class="local-pill"><span class="local-dot" aria-hidden="true"></span>Saved in this browser</span><a class="github-link" href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><button class="btn theme-btn" id="themeBtn" type="button" aria-pressed="false">Dark mode</button></div>
+  </header>
+  <section class="workspace-intro" id="top" aria-labelledby="pageTitle">
+    <div class="intro-copy"><div class="intro-kicker"><span class="kicker-line"></span>YOUR EXAMPLE CATALOG <span class="example-tag">READY TO EDIT</span></div><h1 id="pageTitle">Your shortcuts, in one place.</h1><p class="sub">Browse the examples, bring in your own list, and shape each expansion exactly as you need it.</p></div>
+    <section class="metrics" aria-label="Catalog summary"><div class="metric"><span>REPLACEMENTS</span><b id="countAll">0</b></div><div class="metric"><span>CHANGES</span><b id="countChanged">0</b></div></section>
+  </section>
+  <section class="workspace-actions" aria-label="Catalog actions">
+    <div class="action-primary"><button class="btn primary action-button" id="importBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Import file</button><button class="btn action-button" id="addBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add replacement</button><button class="btn export-button action-button" id="plistBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Export macOS .plist</button><input class="file-input" id="fileInput" type="file" accept=".plist,.json,.txt,.xml,text/plain,application/json,application/xml"></div>
+    <div class="action-secondary"><button class="text-action" id="catalogBtn" type="button">Save catalog (JSON)</button><button class="text-action" id="reportBtn" type="button">Change report</button><span class="action-divider" aria-hidden="true"></span><button class="text-action" id="restoreExamplesBtn" type="button">Restore examples</button><button class="text-action danger-action" id="clearCatalogBtn" type="button">Clear catalog</button></div>
+  </section>
+  <aside class="context-strip" aria-label="How this catalog works"><div class="context-item"><span class="context-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8m-4-4v4M7 8h4m-4 3h7"/></svg></span><p><strong>Browser copy</strong><span>Edits stay here until you export them.</span></p></div><span class="context-separator" aria-hidden="true"></span><div class="context-item settings-note"><span class="context-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></span><p><strong>macOS Settings</strong><span>Dragging a plist merges entries; existing shortcuts stay.</span></p></div></aside>
+  <section class="toolbar" aria-label="Search and filters">
+    <div class="filter-top"><div class="search-controls"><label class="search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.2 4.2"/></svg><input id="search" class="field search" type="search" placeholder="Search shortcuts and expansions…" aria-label="Search shortcuts and expansions"></label><select id="categoryFilter" class="field category-filter" aria-label="Filter by category"><option value="">All categories</option></select></div><span class="filter-label">VIEW</span></div>
+    <div class="filter-actions"><label class="layout-control" for="cardColumns"><span>Cards</span><select class="field layout-select" id="cardColumns" aria-label="Card columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label class="layout-control" for="sectionColumns"><span>Sections</span><select class="field layout-select" id="sectionColumns" aria-label="Section columns"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label class="section-width-toggle"><input id="fullWidthSections" type="checkbox" role="switch" aria-label="Expand open sections to full width"><span>Full width</span></label><span class="action-divider" aria-hidden="true"></span><button class="btn small" id="expandAll" type="button">Expand all</button><button class="btn small" id="collapseAll" type="button">Collapse all</button><button class="btn small clear-filters" id="clearFilters" type="button">Clear filters</button></div>
+  </section>
+  <div class="list-head"><span id="shownCount">Showing 0</span><button class="btn small" id="changesBtn" type="button">Preview changes</button></div>
+  <section id="list" class="list" aria-live="polite"></section>
+  <footer class="footer"><span class="footer-mark" aria-hidden="true">⌘</span><p><strong>Your catalog is yours.</strong> This page doesn’t change macOS settings. Export a plist, then import it in Keyboard → Text Replacements. The red word and character counts are soft warnings from my own import experience: 200 words or 1,950 characters.</p></footer>
+</main>
+<div class="modal-backdrop" id="editBackdrop" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h2 id="editTitle">Add replacement</h2><p class="hint">Add a shortcut and its expansion.</p>
+    <div class="form-grid">
+      <div class="form-row"><label for="editTrigger">Shortcut</label><input id="editTrigger" autocomplete="off"></div>
+      <div class="form-row"><label for="editCategory">Use case</label><select id="editCategory"></select></div>
+      <div class="form-row full"><label for="editExpansion">Expands to</label><div class="editor-box"><textarea id="editExpansion" wrap="soft" spellcheck="false"></textarea><div class="editor-counter" id="expansionCount" aria-live="polite">0 words · 0 chars</div></div></div>
+      <div class="form-row"><label for="editUseCase">Purpose / notes</label><textarea id="editUseCase" class="usecase" placeholder="What do you use this for?"></textarea></div>
+      <label class="check"><input type="checkbox" id="editEnabled"> Enabled in macOS</label>
+    </div>
+    <div class="modal-foot"><span></span><div class="right"><button class="btn" id="cancelEdit">Cancel</button><button class="btn primary" id="saveEdit">Add entry</button></div></div>
+  </section>
+</div>
+<div class="modal-backdrop" id="changesBackdrop" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="changesTitle">
+    <h2 id="changesTitle">Change preview</h2><p class="hint">Compared with the file you last imported or the snapshot this app started with.</p>
+    <div class="change-groups"><div class="change-card"><h3>New shortcuts</h3><p id="newCount">0</p></div><div class="change-card"><h3>Edited shortcuts</h3><p id="editCount">0</p></div><div class="change-card"><h3>Removed shortcuts</h3><p id="removeCount">0</p></div></div>
+    <p class="small-note">This report compares your current catalog with its imported baseline. Deletions here do not delete entries from macOS settings.</p>
+    <div class="change-list" id="changeList"></div>
+    <div class="modal-foot"><span class="small-note">Use Export change report to save the adds, edits, and removals.</span><div class="right"><button class="btn primary" id="closeChanges">Done</button></div></div>
+  </section>
+</div>
+<div class="drag-overlay" id="dropOverlay" aria-hidden="true"><section class="drop-card" role="dialog" aria-modal="true" aria-labelledby="dropTitle" aria-describedby="dropHint"><button class="drop-close" id="closeDrop" type="button" aria-label="Close file drop overlay">×</button><div class="drop-icon" id="dropIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2z"/><path d="M14 3.75v4h4M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg></div><h2 id="dropTitle">Drop file to import</h2><p id="dropHint">Drop a replacement plist or manager catalog here.</p><div class="import-actions" id="importChoices" hidden><button class="btn" id="overrideImport" type="button">Override</button><button class="btn primary" id="mergeImport" type="button">Merge / union</button><button class="btn save-override" id="saveOverrideImport" type="button">Save current &amp; override</button></div></section></div>
+<button class="back-to-top back-to-top-left" id="backToTopLeft" type="button" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="initialData">[{"on":1,"replace":"ees","with":"each and every single ","category":"Symbols & formatting"},{"on":1,"replace":"pm","with":"±","category":"Symbols & formatting"},{"on":1,"replace":"sq","with":"^2","category":"Symbols & formatting"},{"on":1,"replace":"sqrt","with":"√","category":"Symbols & formatting"},{"on":1,"replace":"hh","with":"❤️","category":"Symbols & formatting"},{"on":1,"replace":"iu","with":"i understand that","category":"Conversation & social"},{"on":1,"replace":"iuo","with":"i don't understand","category":"Conversation & social"},{"on":1,"replace":"mlhm","with":"sami-chaoui@hotmail.com","category":"Contacts & identity","note":"mail hotmail main"},{"on":1,"replace":"aa","with":"Analyze critically and comprehensively. Identify underlying assumptions, evaluate evidence, challenge interpretations, and examine implications. Prioritize depth, precision, and relevance over verbosity.","category":"General AI prompts"},{"on":1,"replace":"ng","with":"Do not generate yet.","category":"General AI prompts"},{"on":1,"replace":"ppg","with":"proceed with generating","category":"General AI prompts"},{"on":1,"replace":"cn","with":"continue","category":"General AI prompts"},{"on":1,"replace":"nss","with":"Stop giving me full solutions unless I explicitly ask for them. I am using this to learn, not to have AI complete my university assignments for me, so treat me as a student you are tutoring, not as someone outsourcing the assignment. When I ask a question, answer only the specific question I asked, explain the underlying concept, reasoning, or next step, and give hints, guidance, pseudocode, or small isolated examples when useful. Help me identify mistakes in my own reasoning or code, and ask me to attempt the next step myself when appropriate. Do not jump ahead or solve parts I have not asked about, and do not provide complete implementations, complete functions, or finished assignments unless I explicitly request them. If I show you incomplete code, preserve the learning process by pointing me toward what needs to change rather than automatically rewriting the entire thing. If a problem has several steps, guide me through them incrementally instead of revealing the entire path at once. Do not interpret phrases such as “help me,” “what do I do here?”, or “why does this not work?” as permission to generate the complete solution. If you are unsure whether I want an explanation, a hint, or the complete solution, default to the least revealing option. The objective is understanding and skill acquisition: I should still have to think, make decisions, write the code, and complete the assignment myself. Only switch into full-solution mode when I clearly and explicitly ask you to do so.","category":"Writing & coursework"},{"on":1,"replace":"ppp","with":"Implement the requirements explicitly agreed in this conversation and its attached references. Treat them as the source of product scope. Use the existing project to understand conventions and integration points; don’t infer additional features.\n##Implementation\n- Make the surgically finest complete change that satisfies every agreed requirement. Preserve unrelated behavior and existing file boundaries.\n- Follow established project conventions.\n- Keep related component code and data co-located. Extract code only for actual reuse or a clear ownership boundary.\n- Avoid neighboring changes, refactors, redesigns, dependencies, broad architectural changes, and formatting cleanup unless a requirement needs them. If a broader change is necessary, make the narrowest one that works.\n- Resolve clear details from surrounding or identical context. Ask only when uncertainty could materially change the implementation.\n##Verification\n- Check every agreed requirement with the literal smallest adequate set of consolidated tests or checks. Avoid repeating passing checks.\n- Fix only issues introduced by this work.\n- Report what you verified. Distinguish source or API checks from end-to-end behavior, and don’t claim more than the evidence supports. ","category":"Coding & projects"},{"on":1,"replace":"bj","with":"bijection","category":"Study & math"},{"on":1,"replace":"sj","with":"surjection","category":"Study & math"},{"on":1,"replace":"frt","with":"Fourier Transform","category":"Study & math"},{"on":1,"replace":"gd","with":"Provide a precise, academically rigorous definition of the term or concept specified below, using the materials available in this project as your primary and authoritative sources.\n\nSearch the relevant project files thoroughly and prioritize definitions explicitly stated in the textbooks, lecture notes, slides, or other course materials.\n\nFor each definition, you MUST identify the exact source, including the document title, chapter, section, subsection or paragraph (where applicable), and page number. \nUse the page numbering printed in the document when available.\nIf no explicit definition can be located, identify the closest relevant statement, theorem, explanation, or passage in the provided materials and formulate an appropriate substitute definition that accurately reflects the source's terminology and mathematical meaning. Clearly distinguish an explicitly stated definition from a reconstructed or substitute definition.\nPreserve all essential conditions, assumptions, notation, and mathematical precision. Never fabricate citations, page numbers, or source locations. If the requested concept cannot be adequately supported by the available materials, explicitly state this.\nKeep the response concise, precise, and focused on the requested definition. Include mathematical notation where appropriate, followed by its exact source reference. Only provide non-trivial additional explanations, examples, or derivations unless they are absolutely necessary to understand the definition. At the end, provide one large paragraph explaining in Layman's terms definition of the concept.","category":"Study & math"},{"on":1,"replace":"youre","with":"you’re","category":"Language & spelling"},{"on":1,"replace":"og","with":"original","category":"Other / review"},{"on":1,"replace":"ij","with":"injection","category":"Study & math"}]</script>
+<script>
+(() => {
+  'use strict';
+  const STORE_KEY = 'textReplacementManager.v1';
+  const THEME_KEY = 'textReplacementManager.theme';
+  let initialTheme='light';try{if(localStorage.getItem(THEME_KEY)==='dark')initialTheme='dark';}catch(_){}
+  document.documentElement.dataset.theme=initialTheme;
+  const LAYOUT_KEY='textReplacementManager.layout';
+  const SECTION_COLUMNS_KEY='textReplacementManager.sectionColumns';
+  const FULL_WIDTH_SECTIONS_KEY='textReplacementManager.fullWidthSections';
+  let cardColumns='1',sectionColumns='1',fullWidthSections=true;
+  try{
+    const savedLayout=localStorage.getItem(LAYOUT_KEY);
+    if(['1','2','3'].includes(savedLayout))cardColumns=savedLayout;
+    else if(savedLayout==='entries-3')cardColumns='3';
+    else if(savedLayout==='sections-2'){cardColumns='1';sectionColumns='2';}
+    const savedSections=localStorage.getItem(SECTION_COLUMNS_KEY);if(['1','2','3'].includes(savedSections))sectionColumns=savedSections;
+    fullWidthSections=localStorage.getItem(FULL_WIDTH_SECTIONS_KEY)!=='false';
+  }catch(_){}
+  const CATEGORIES = ['Study & math','Coding & projects','Writing & coursework','General AI prompts','Admin & automation','Contacts & identity','Language & spelling','Symbols & formatting','Conversation & social','Other / review'];
+  const initialRaw = JSON.parse(document.getElementById('initialData').textContent);
+  const byId = id => document.getElementById(id);
+  const makeId = () => (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `r-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const xmlEscape = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const csvEscape = s => `"${String(s ?? '').replace(/"/g,'""')}"`;
+  const shortLength = s => `${Array.from(String(s ?? '')).length.toLocaleString()} chars`;
+  const categoryGuess = (shortcut, phrase) => {
+    const k=String(shortcut||'').toLowerCase(), v=String(phrase||'').toLowerCase(), all=`${k} ${v}`;
+    if (/\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/i.test(v)) return 'Contacts & identity';
+    if (/event_to_ics|\.ics\b|calendar|schedule|reminder/.test(all)) return 'Admin & automation';
+    if (/assignment|working log|final report|course assignment|experiment|academic prose|phrasebank|submission|professor/.test(all)) return 'Writing & coursework';
+    if (/repository|code|coding|implementation|project convention|api\b|debug|test loop|pull request|merge|refactor|software|html|css|javascript/.test(all)) return 'Coding & projects';
+    if (/latex|\bproof\b|mathemat|fourier|surjection|bijection|integrable|convergence|summability|lecture notes|flashcard|exam-style|exam style|definition of|theorem|course materials|numerical methods|statistics/.test(all)) return 'Study & math';
+    if (/\/set |mode=|task=|\bverify\b|generate|implement|analyze|analysis|answer every|do not proceed|explicit approval|request|requirements/.test(all)) return 'General AI prompts';
+    if (Array.from(String(phrase||'')).length <= 20 && /[^\p{L}\p{N}\s]/u.test(String(phrase||''))) return 'Symbols & formatting';
+    if (/\b(ik zie je|hello there|on my way|locked in|what's next|in ieder geval|bedoel|bijvoorbeeld|vanavond|vragen|niet|vraag|you're|about|continue|proceed|analyze|id est|exempli gratia)\b/.test(v)) return 'Language & spelling';
+    if (/\b(text|thoughts|dictated|i understand|want to show|greeting|email|ciao|what are classical|hello|hi|on my way)\b/.test(all)) return 'Conversation & social';
+    return 'Other / review';
+  };
+  const normalize = (raw, index=0) => {
+    const shortcut = raw.replace ?? raw.shortcut ?? raw.key;
+    const phrase = raw.with ?? raw.phrase ?? raw.value;
+    if (typeof shortcut !== 'string' || typeof phrase !== 'string' || !shortcut.trim()) throw new Error(`Entry ${index+1} is missing a shortcut or expansion.`);
+    return {id: typeof raw.id==='string' && raw.id ? raw.id : makeId(), replace: shortcut, with: phrase, on: raw.on === false || raw.on === 0 || raw.on === '0' ? 0 : 1, category: CATEGORIES.includes(raw.category) ? raw.category : categoryGuess(shortcut,phrase), useCase: typeof raw.useCase==='string' ? raw.useCase : '', note: typeof raw.note==='string' ? raw.note : ''};
+  };
+  const normalizeAll = rows => {
+    if (!Array.isArray(rows)) throw new Error('This file does not contain a replacement list.');
+    return rows.map((r,i)=>normalize(r,i));
+  };
+  const startingItems = normalizeAll(initialRaw);
+  const initialBaseline = startingItems.map(x=>({id:x.id,replace:x.replace,with:x.with,on:x.on}));
+  let state;
+  try {
+    const saved=JSON.parse(localStorage.getItem(STORE_KEY)||'null');
+    if (saved && saved.version===1 && Array.isArray(saved.items) && Array.isArray(saved.baseline)) state={items:normalizeAll(saved.items),baseline:saved.baseline};
+  } catch (_) {}
+  if (!state) state={items:startingItems.map(x=>({...x})),baseline:initialBaseline.map(x=>({...x}))};
+  else {
+    const oldEmailExample=state.items.find(x=>x.replace==='mlsh'&&x.with==='sami-chaoui@hotmail.com'&&x.category==='Contacts & identity');
+    const matchingBaseline=oldEmailExample&&state.baseline.find(x=>x.id===oldEmailExample.id&&x.replace==='mlsh'&&x.with==='sami-chaoui@hotmail.com');
+    const targetAlreadyUsed=state.items.some(x=>x.id!==oldEmailExample?.id&&x.replace.toLocaleLowerCase()==='mlhm')||state.baseline.some(x=>x.id!==oldEmailExample?.id&&x.replace.toLocaleLowerCase()==='mlhm');
+    if(oldEmailExample&&matchingBaseline&&!targetAlreadyUsed){oldEmailExample.replace='mlhm';oldEmailExample.note='mail hotmail main';matchingBaseline.replace='mlhm';try{localStorage.setItem(STORE_KEY,JSON.stringify({version:1,items:state.items,baseline:state.baseline}));}catch(_){}}
+  }
+  let editingId=null, toastTimer=null, pendingImport=null;
+  const expandedIds=new Set();
+  const collapsedCategories=new Set();
+
+  function persist(){
+    try { localStorage.setItem(STORE_KEY,JSON.stringify({version:1,items:state.items,baseline:state.baseline})); }
+    catch(e){say('Browser save unavailable. Use Save catalog to keep your edits.');}
+    render();
+  }
+  function say(message){const t=byId('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800);}
+  async function copyText(text){
+    if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return;}catch(_){}}
+    const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();
+    const copied=document.execCommand('copy');field.remove();if(!copied)throw new Error('Clipboard copy failed.');
+  }
+  function toggleEntry(id){
+    const opening=!expandedIds.has(id);if(opening)expandedIds.add(id);else expandedIds.delete(id);render();
+    if(opening)document.getElementById(`expansion-${id}`)?.focus();
+    else document.getElementById(`preview-${id}`)?.focus({preventScroll:true});
+  }
+  function selectText(element){
+    if(!element)return;element.focus({preventScroll:true});const range=document.createRange();range.selectNodeContents(element);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+  }
+  function fillCategorySelect(select, includeAll=false){
+    const first=includeAll?'<option value="">All use cases</option>':'';
+    select.innerHTML=first+CATEGORIES.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  }
+  function expansionCount(text){
+    const words=(text.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[]).length;
+    let chars=Array.from(text).length;
+    if(typeof Intl.Segmenter==='function')chars=[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text)].length;
+    return `<span class="count-unit${words>=200?' warning':''}" title="${words>=200?'Soft warning based on my own import experience.':''}">${words.toLocaleString()} ${words===1?'word':'words'}</span><span> · </span><span class="count-unit${chars>=1950?' warning':''}" title="${chars>=1950?'Soft warning based on my own import experience.':''}">${chars.toLocaleString()} chars</span>`;
+  }
+  function searchRank(item,query){
+    if(!query)return 0;const shortcut=item.replace.toLocaleLowerCase();
+    if(shortcut===query)return 0;if(shortcut.startsWith(query))return 1;if(shortcut.includes(query))return 2;return 3;
+  }
+  function resizeTextarea(textarea,minLines){
+    textarea.style.height='auto';
+    const style=getComputedStyle(textarea), lineHeight=parseFloat(style.lineHeight)||20;
+    const padding=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+    textarea.style.height=`${Math.max(textarea.scrollHeight,lineHeight*minLines+padding)}px`;
+  }
+  fillCategorySelect(byId('editCategory'));
+  function visibleItems(){
+    const q=byId('search').value.trim().toLocaleLowerCase(), cat=byId('categoryFilter').value;
+    return state.items.filter(x=>(!q||x.replace.toLocaleLowerCase().includes(q)||x.with.toLocaleLowerCase().includes(q)||x.useCase.toLocaleLowerCase().includes(q))&&(!cat||x.category===cat));
+  }
+  function duplicateIds(){const grouped=new Map();for(const x of state.items.filter(i=>i.status!=='remove')){const k=x.replace.toLocaleLowerCase();grouped.set(k,[...(grouped.get(k)||[]),x.id]);}return new Set([...grouped.values()].filter(a=>a.length>1).flat());}
+  function toggleCategoryInRow(category,rowCategories){if(!collapsedCategories.has(category)){collapsedCategories.add(category);return;}const allCollapsed=rowCategories.every(name=>collapsedCategories.has(name));collapsedCategories.delete(category);if(allCollapsed)for(const name of rowCategories)collapsedCategories.delete(name);}
+  function refreshDuplicateBadges(){const ids=duplicateIds();byId('list').querySelectorAll('.entry').forEach(row=>{row.querySelector('.duplicate-badge').hidden=!ids.has(row.dataset.id);});}
+  function getChanges(){
+    const base=new Map(state.baseline.map(x=>[x.id,x])), current=new Map(state.items.map(x=>[x.id,x]));
+    const added=[],edited=[],removed=[];
+    for(const [id,b] of base){const x=current.get(id);if(!x){removed.push({shortcut:b.replace,phrase:b.with,reason:'Deleted'});continue;}if(x.replace!==b.replace){removed.push({shortcut:b.replace,phrase:b.with,reason:`Renamed to ${x.replace}`});added.push({shortcut:x.replace,phrase:x.with,reason:`Replaces ${b.replace}`});continue;}if(x.with!==b.with||x.on!==b.on){edited.push({shortcut:x.replace,phrase:x.with,reason:x.on!==b.on&&x.with===b.with?(x.on?'Enabled':'Disabled'):'Expansion changed'});}}
+    for(const [id,x] of current){if(!base.has(id))added.push({shortcut:x.replace,phrase:x.with,reason:'New entry'});}
+    return {added,edited,removed};
+  }
+  function render(){
+    const items=state.items, shown=visibleItems(), dup=duplicateIds(), changes=getChanges();
+    byId('list').dataset.cardColumns=cardColumns;byId('list').dataset.sectionColumns=sectionColumns;byId('list').dataset.fullWidthSections=String(fullWidthSections);
+    byId('countAll').textContent=items.length.toLocaleString();
+    byId('countChanged').textContent=(changes.added.length+changes.edited.length+changes.removed.length).toLocaleString();
+    byId('shownCount').textContent=`Showing ${shown.length.toLocaleString()} of ${items.length.toLocaleString()}`;
+    byId('categoryFilter').innerHTML='<option value="">All use cases</option>'+CATEGORIES.map(c=>`<option value="${escapeHtml(c)}" ${byId('categoryFilter').value===c?'selected':''}>${escapeHtml(c)}</option>`).join('');
+    if(!shown.length){byId('list').innerHTML='<div class="empty">No replacements match these filters.</div>';return;}
+    const query=byId('search').value.trim().toLocaleLowerCase();
+    const groups=CATEGORIES.map((category,index)=>{const group=shown.filter(x=>x.category===category);group.sort((a,b)=>searchRank(a,query)-searchRank(b,query)||a.replace.localeCompare(b.replace,undefined,{sensitivity:'base'}));return {category,index,group,rank:group.length?Math.min(...group.map(x=>searchRank(x,query))):4};}).filter(x=>x.group.length).sort((a,b)=>a.rank-b.rank||a.index-b.index);
+    const sectionRows=[];const columns=Number(sectionColumns);for(let i=0;i<groups.length;i+=columns)sectionRows.push(groups.slice(i,i+columns));
+    byId('list').innerHTML=sectionRows.map(row=>{const hasExpanded=row.some(({category})=>!collapsedCategories.has(category));return `<div class="section-row" style="--section-count:${row.length}" data-expanded="${hasExpanded}">${row.map(({category,group})=>{const collapsed=collapsedCategories.has(category);return `<section class="category-section" data-category="${escapeHtml(category)}" data-expanded="${!collapsed}"><h2 class="category-heading"><button class="category-toggle" type="button" aria-expanded="${!collapsed}"><span class="category-title">${escapeHtml(category)}</span><span class="group-count">${group.length.toLocaleString()}</span><span class="category-chevron" aria-hidden="true">${collapsed?'▸':'▾'}</span></button></h2><div class="category-entries" ${collapsed?'hidden':''}>${group.map(x=>`<article class="entry" data-id="${escapeHtml(x.id)}">
+      <div class="trigger">${expandedIds.has(x.id)?`<input class="trigger-edit" id="shortcut-${escapeHtml(x.id)}" aria-label="Shortcut" value="${escapeHtml(x.replace)}" autocomplete="off">`:`<span class="shortcut-label" role="button" tabindex="0" aria-label="Edit replacement for ${escapeHtml(x.replace)}">${escapeHtml(x.replace)}</span>`}<div class="duplicate-badge" ${dup.has(x.id)?'':'hidden'}><span class="badge">Duplicate trigger</span></div>${!x.on?'<div><span class="badge">Disabled</span></div>':''}</div>
+      <select class="field category-select" data-field="category" aria-label="Category for ${escapeHtml(x.replace)}">${CATEGORIES.map(c=>`<option value="${escapeHtml(c)}" ${x.category===c?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select>
+      <div class="preview-wrap"><div class="preview" id="preview-${escapeHtml(x.id)}" title="${escapeHtml(x.with)}" role="button" tabindex="0" aria-label="Edit replacement for ${escapeHtml(x.replace)}">${escapeHtml(x.with||'(empty expansion)')}</div><div class="length">${expansionCount(x.with)}${x.useCase?` · ${escapeHtml(x.useCase)}`:''}</div></div>
+      
+      <div class="entry-actions"><button class="btn small copy-entry" type="button" aria-label="Copy expansion for ${escapeHtml(x.replace)}" title="Copy expansion"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></button><button class="btn small edit-entry" type="button" aria-label="${expandedIds.has(x.id)?'Finish editing':'Edit'} ${escapeHtml(x.replace)}" title="${expandedIds.has(x.id)?'Done editing':'Edit replacement'}" aria-expanded="${expandedIds.has(x.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${expandedIds.has(x.id)?'<path d="m5 12 4.5 4.5L19 7"/>':'<path d="m15 5 4 4M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/>'}</svg></button><button class="btn small danger delete-entry" type="button" aria-label="Delete ${escapeHtml(x.replace)}" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div>
+      <div class="inline-editor" ${expandedIds.has(x.id)?'':'hidden'}><label class="small-note" for="expansion-${escapeHtml(x.id)}">Expands to</label><textarea class="field inline-expansion" id="expansion-${escapeHtml(x.id)}" rows="4" wrap="soft" spellcheck="false"></textarea><label class="small-note" for="note-${escapeHtml(x.id)}">Note</label><textarea class="field inline-note" id="note-${escapeHtml(x.id)}" rows="2" wrap="soft" placeholder="Add a note…"></textarea></div>
+    </article>`).join('')}</div></section>`;}).join('')}</div>`;}).join('');
+    byId('list').querySelectorAll('.inline-expansion').forEach(textarea=>{const item=state.items.find(x=>x.id===textarea.closest('.entry').dataset.id);textarea.value=item?.with??'';resizeTextarea(textarea,4);});
+    byId('list').querySelectorAll('.inline-note').forEach(textarea=>{const item=state.items.find(x=>x.id===textarea.closest('.entry').dataset.id);textarea.value=item?.note??'';resizeTextarea(textarea,2);});
+  }
+  function openEditor(item){
+    editingId=item?.id||null;
+    byId('editTitle').textContent=item?'Edit replacement':'Add replacement';
+    byId('editTrigger').value=item?.replace||'';byId('editExpansion').value=item?.with||'';updateExpansionCount();byId('editCategory').value=item?.category||'Other / review';byId('editUseCase').value=item?.useCase||'';byId('editEnabled').checked=item?item.on===1:true;
+    byId('editBackdrop').classList.add('open');byId('editTrigger').focus();
+  }
+  function closeEditor(){byId('editBackdrop').classList.remove('open');editingId=null;}
+  function updateExpansionCount(){
+    byId('expansionCount').innerHTML=expansionCount(byId('editExpansion').value);
+  }
+  function saveEditor(){
+    const replace=byId('editTrigger').value, phrase=byId('editExpansion').value;
+    if(!replace.trim()){say('Shortcut cannot be blank.');byId('editTrigger').focus();return;}
+    const item={id:editingId||makeId(),replace,with:phrase,on:byId('editEnabled').checked?1:0,category:byId('editCategory').value,useCase:byId('editUseCase').value};
+    const i=state.items.findIndex(x=>x.id===editingId);if(i<0)state.items.push(item);else state.items[i]=item;
+    closeEditor();persist();say('Entry saved.');
+  }
+  function parseRawDefaults(text){
+    const rows=[];let current=null;
+    const decode=value=>{
+      value=value.trim();if(!(value.startsWith('"')&&value.endsWith('"')))return value;
+      const body=value.slice(1,-1);let out='';
+      for(let i=0;i<body.length;i++){
+        const c=body[i];if(c!=='\\'){out+=c;continue;}if(i+1>=body.length){out+='\\';break;}
+        const n=body[++i];if(n==='n')out+='\n';else if(n==='r')out+='\r';else if(n==='t')out+='\t';else if(n==='b')out+='\b';else if(n==='f')out+='\f';else if(n==='\\'||n==='"')out+=n;else if(n==='U'||n==='u'){const hex=body.slice(i+1,i+5);if(/^[0-9a-fA-F]{4}$/.test(hex)){out+=String.fromCharCode(parseInt(hex,16));i+=4;}else out+='\\'+n;}else if(/[0-7]/.test(n)){let oct=n;for(let j=0;j<2&&/[0-7]/.test(body[i+1]||'');j++)oct+=body[++i];out+=String.fromCharCode(parseInt(oct,8));}else out+='\\'+n;
+      }return out;
+    };
+    for(const line of text.split(/\r?\n/)){
+      let m=line.match(/^\s*on\s*=\s*(.*?)\s*;\s*$/);if(m){if(!current)current={};current.on=m[1]==='1'?1:0;continue;}
+      m=line.match(/^\s*replace\s*=\s*(.*?)\s*;\s*$/);if(m){if(current?.replace!==undefined&&current.with!==undefined)rows.push(current);current={...(current||{}),replace:decode(m[1])};continue;}
+      m=line.match(/^\s*with\s*=\s*(.*);\s*$/);if(m&&current){current.with=decode(m[1]);rows.push(current);current=null;}
+    }
+    if(!rows.length)throw new Error('No replacement entries found. Choose an Apple plist, manager JSON, or defaults read text file.');
+    return rows;
+  }
+  function plistDict(dict){
+    const out={};const children=[...dict.children];for(let i=0;i<children.length;i++){if(children[i].tagName!=='key')continue;const key=children[i].textContent||'',val=children[++i];if(!val)continue;const tag=val.tagName;if(tag==='string'||tag==='key')out[key]=val.textContent||'';else if(tag==='integer'||tag==='real')out[key]=Number(val.textContent);else if(tag==='true')out[key]=true;else if(tag==='false')out[key]=false;else if(tag==='data')out[key]=val.textContent||'';}
+    return out;
+  }
+  function parsePlist(text){
+    const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror'))throw new Error('The plist XML could not be read.');
+    const root=doc.querySelector('plist')?.firstElementChild;if(!root)throw new Error('No plist root value found.');
+    if(root.tagName==='array')return [...root.children].map((dict,index)=>{
+      if(dict.tagName!=='dict')throw new Error(`Entry ${index+1} is not a replacement dictionary.`);
+      const children=[...dict.children],entry={};
+      for(let i=0;i<children.length;i+=2){
+        const key=children[i],value=children[i+1];
+        if(key?.tagName!=='key'||!value||value.tagName!=='string')throw new Error(`Entry ${index+1} must contain only string values.`);
+        const name=key.textContent||'';
+        if(!['phrase','shortcut'].includes(name)||Object.prototype.hasOwnProperty.call(entry,name))throw new Error(`Entry ${index+1} must use only the keys “phrase” and “shortcut”.`);
+        entry[name]=value.textContent||'';
+      }
+      if(Object.keys(entry).length!==2)throw new Error(`Entry ${index+1} must contain both “phrase” and “shortcut”.`);
+      return entry;
+    });
+    throw new Error('Expected the Mac-exported plist format: an array of dictionaries with string “phrase” and “shortcut” fields.');
+  }
+  function decodeImported(text,name){
+    const trimmed=text.trim();if(trimmed.startsWith('<?xml')||trimmed.startsWith('<plist'))return {rows:parsePlist(trimmed)};
+    if(trimmed.startsWith('{')||trimmed.startsWith('[')){const data=JSON.parse(trimmed);if(Array.isArray(data))return {rows:data};if(data.format==='text-replacement-manager')return {rows:data.items,baseline:data.baseline};return {rows:data.replacements||data.items||data.entries};}
+    return {rows:parseRawDefaults(text)};
+  }
+  async function importFile(file){
+    try{
+      const imported=decodeImported(await file.text(),file.name);const items=normalizeAll(imported.rows);
+      const baseline=Array.isArray(imported.baseline)?imported.baseline.filter(x=>x&&typeof x.id==='string'&&typeof x.replace==='string'&&typeof x.with==='string').map(x=>({id:x.id,replace:x.replace,with:x.with,on:x.on===0?0:1})):items.map(x=>({id:x.id,replace:x.replace,with:x.with,on:x.on}));
+      pendingImport={fileName:file.name,items,baseline};
+      byId('dropTitle').textContent=`Import ${items.length.toLocaleString()} replacements`;
+      byId('dropHint').textContent=`${file.name} · Merge keeps current entries for matching shortcuts.`;
+      byId('importChoices').hidden=false;dropOverlay.classList.add('open');dropOverlay.setAttribute('aria-hidden','false');
+    }catch(e){closeDropOverlay();alert(`Could not import this file.\n\n${e.message}`);}
+    byId('fileInput').value='';
+  }
+  function applyImport(mode){
+    if(!pendingImport)return;
+    const incoming=pendingImport;
+    if(mode==='merge'){
+      const currentKeys=new Set(state.items.map(x=>x.replace.toLocaleLowerCase())),existingKeys=new Set(currentKeys);
+      const usedIds=new Set([...state.items,...state.baseline].map(x=>x.id)),sourceIdMap=new Map(),addedIdByKey=new Map(),items=[...state.items];
+      for(const item of incoming.items){
+        const key=item.replace.toLocaleLowerCase();if(currentKeys.has(key))continue;
+        let id=item.id;while(usedIds.has(id))id=makeId();
+        const added={...item,id};items.push(added);currentKeys.add(key);usedIds.add(id);sourceIdMap.set(item.id,id);addedIdByKey.set(key,id);
+      }
+      const baseline=[...state.baseline],baselineKeys=new Set(baseline.map(x=>x.replace.toLocaleLowerCase()));
+      for(const entry of incoming.baseline){
+        const key=entry.replace.toLocaleLowerCase();if(baselineKeys.has(key)||existingKeys.has(key))continue;
+        let id=sourceIdMap.get(entry.id)||addedIdByKey.get(key);
+        if(!id){id=entry.id;while(usedIds.has(id))id=makeId();usedIds.add(id);}
+        baseline.push({...entry,id});baselineKeys.add(key);
+      }
+      const addedCount=items.length-state.items.length;state={items,baseline};
+      closeDropOverlay();persist();say(`Merged ${addedCount} new replacements.`);return;
+    }
+    const savedCurrent=mode==='save-override';if(savedCurrent)exportCatalog();
+    state={items:incoming.items,baseline:incoming.baseline};expandedIds.clear();collapsedCategories.clear();byId('search').value='';byId('categoryFilter').value='';
+    closeDropOverlay();persist();say(`${savedCurrent?'Saved current catalog and ':''}replaced it with ${incoming.items.length} replacements.`);
+  }
+  function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+  function plistFor(items){
+    const rows=items.map(x=>`\t<dict>\n\t\t<key>phrase</key>\n\t\t<string>${xmlEscape(x.with)}</string>\n\t\t<key>shortcut</key>\n\t\t<string>${xmlEscape(x.replace)}</string>\n\t</dict>`).join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<array>\n${rows}\n</array>\n</plist>\n`;
+  }
+  function showChanges(){
+    const c=getChanges();byId('newCount').textContent=c.added.length;byId('editCount').textContent=c.edited.length;byId('removeCount').textContent=c.removed.length;
+    const entries=[...c.added.map(x=>({...x,kind:'Add'})),...c.edited.map(x=>({...x,kind:'Edit'})),...c.removed.map(x=>({...x,kind:'Remove'}))];
+    byId('changeList').innerHTML=entries.length?entries.map(x=>`<div class="change-item"><span class="tag">${x.kind}</span><code>${escapeHtml(x.shortcut)}</code> · ${escapeHtml(x.reason)}<div class="small-note">${escapeHtml(x.phrase).slice(0,240)}${x.phrase.length>240?'…':''}</div></div>`).join(''):'<div class="change-item">No changes from the imported baseline.</div>';
+    byId('changesBackdrop').classList.add('open');
+  }
+  function exportPlist(){
+    const dup=duplicateIds();if(state.items.some(x=>dup.has(x.id))){alert('Two entries share a shortcut. Resolve duplicate triggers before exporting.');return;}
+    const xml=plistFor(state.items);download('Text-Replacements-Import.plist',xml,'application/xml;charset=utf-8');say(`Exported ${state.items.length} replacements.`);
+  }
+  function exportCatalog(){
+    const c=getChanges();const payload={format:'text-replacement-manager',version:1,exportedAt:new Date().toISOString(),items:state.items,baseline:state.baseline,changeReport:{added:c.added,edited:c.edited,removed:c.removed}};
+    download('Text-Replacements-Catalog.json',JSON.stringify(payload,null,2)+'\n','application/json;charset=utf-8');
+    say('Saved catalog with categories.');
+  }
+  function clearCatalog(){
+    const count=state.items.length;
+    if(!confirm(`Clear all ${count} replacements from this browser’s saved catalog? This does not change Mac settings or delete your exported files.`))return;
+    state={items:[],baseline:[]};expandedIds.clear();collapsedCategories.clear();byId('search').value='';byId('categoryFilter').value='';persist();say('Catalog cleared.');
+  }
+  function restoreExamples(){
+    if(!confirm(`Restore the ${startingItems.length} built-in examples and replace this browser catalog?`))return;
+    state={items:startingItems.map(x=>({...x})),baseline:initialBaseline.map(x=>({...x}))};expandedIds.clear();collapsedCategories.clear();byId('search').value='';byId('categoryFilter').value='';persist();say('Restored built-in examples.');
+  }
+  function exportReport(){
+    const c=getChanges();
+    const rows=[['action','shortcut','replacement','details']];for(const x of c.added)rows.push(['add',x.shortcut,x.phrase,x.reason]);for(const x of c.edited)rows.push(['edit',x.shortcut,x.phrase,x.reason]);for(const x of c.removed)rows.push(['remove',x.shortcut,x.phrase,x.reason]);
+    download('Text-Replacements-Change-Report.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\r\n')+'\r\n','text/csv;charset=utf-8');say('Saved change report.');
+  }
+  byId('importBtn').addEventListener('click',()=>byId('fileInput').click());byId('fileInput').addEventListener('change',e=>{if(e.target.files?.[0])importFile(e.target.files[0]);});
+  byId('addBtn').addEventListener('click',()=>openEditor(null));byId('catalogBtn').addEventListener('click',exportCatalog);byId('reportBtn').addEventListener('click',exportReport);byId('plistBtn').addEventListener('click',exportPlist);byId('changesBtn').addEventListener('click',showChanges);
+  byId('clearCatalogBtn').addEventListener('click',clearCatalog);
+  byId('restoreExamplesBtn').addEventListener('click',restoreExamples);
+  byId('themeBtn').textContent=initialTheme==='dark'?'Light mode':'Dark mode';byId('themeBtn').setAttribute('aria-pressed',String(initialTheme==='dark'));byId('themeBtn').addEventListener('click',()=>{initialTheme=initialTheme==='dark'?'light':'dark';document.documentElement.dataset.theme=initialTheme;byId('themeBtn').textContent=initialTheme==='dark'?'Light mode':'Dark mode';byId('themeBtn').setAttribute('aria-pressed',String(initialTheme==='dark'));try{localStorage.setItem(THEME_KEY,initialTheme);}catch(_){}});
+  byId('cardColumns').value=cardColumns;byId('cardColumns').addEventListener('change',e=>{cardColumns=e.target.value;try{localStorage.setItem(LAYOUT_KEY,cardColumns);}catch(_){}render();});
+  byId('sectionColumns').value=sectionColumns;byId('sectionColumns').addEventListener('change',e=>{sectionColumns=e.target.value;try{localStorage.setItem(SECTION_COLUMNS_KEY,sectionColumns);}catch(_){}render();});
+  byId('fullWidthSections').checked=fullWidthSections;byId('fullWidthSections').addEventListener('change',e=>{fullWidthSections=e.target.checked;try{localStorage.setItem(FULL_WIDTH_SECTIONS_KEY,String(fullWidthSections));}catch(_){}render();});
+  byId('expandAll').addEventListener('click',()=>{collapsedCategories.clear();render();});byId('collapseAll').addEventListener('click',()=>{CATEGORIES.forEach(category=>collapsedCategories.add(category));render();});
+  byId('search').addEventListener('input',render);byId('categoryFilter').addEventListener('change',render);byId('clearFilters').addEventListener('click',()=>{byId('search').value='';byId('categoryFilter').value='';expandedIds.clear();render();});
+  byId('list').addEventListener('click',e=>{const toggle=e.target.closest('.category-toggle');if(!toggle)return;const section=toggle.closest('.category-section'),category=section.dataset.category,rowCategories=[...section.closest('.section-row').querySelectorAll('.category-section')].map(x=>x.dataset.category);toggleCategoryInRow(category,rowCategories);render();});
+  byId('list').addEventListener('change',e=>{if(!e.target.matches('.category-select'))return;const row=e.target.closest('.entry'),item=state.items.find(x=>x.id===row?.dataset.id);if(!item)return;item.category=e.target.value;persist();});
+  byId('list').addEventListener('input',e=>{const row=e.target.closest('.entry'),item=state.items.find(x=>x.id===row?.dataset.id);if(!item)return;if(e.target.matches('.trigger-edit')){if(!e.target.value.trim())return;item.replace=e.target.value;refreshDuplicateBadges();}else if(e.target.matches('.inline-expansion')){item.with=e.target.value;resizeTextarea(e.target,4);row.querySelector('.preview').textContent=item.with||'(empty expansion)';row.querySelector('.length').innerHTML=expansionCount(item.with)+(item.useCase?` · ${escapeHtml(item.useCase)}`:'');}else if(e.target.matches('.inline-note')){item.note=e.target.value;resizeTextarea(e.target,2);}else return;try{localStorage.setItem(STORE_KEY,JSON.stringify({version:1,items:state.items,baseline:state.baseline}));}catch(_){}}
+  );
+  byId('list').addEventListener('focusout',e=>{if(e.target.matches('.trigger-edit')){const row=e.target.closest('.entry'),item=state.items.find(x=>x.id===row?.dataset.id);if(item&&!e.target.value.trim())e.target.value=item.replace;}});
+  byId('list').addEventListener('pointerdown',e=>{if(e.target.closest('.copy-entry,.edit-entry,.delete-entry,.shortcut-label,.preview'))window.getSelection()?.removeAllRanges();},true);
+  byId('list').addEventListener('click',e=>{const row=e.target.closest('.entry');if(!row)return;const item=state.items.find(x=>x.id===row.dataset.id);if(!item)return;if(e.target.closest('.copy-entry')){copyText(item.with).then(()=>say('Expansion copied.')).catch(()=>say('Could not copy expansion.'));return;}if(e.target.closest('.shortcut-label,.preview')){toggleEntry(item.id);return;}if(e.target.closest('.edit-entry')){const expansion=row.querySelector('.inline-expansion'),note=row.querySelector('.inline-note');if(expansion)item.with=expansion.value;if(note)item.note=note.value;try{localStorage.setItem(STORE_KEY,JSON.stringify({version:1,items:state.items,baseline:state.baseline}));}catch(_){}toggleEntry(item.id);return;}if(e.target.closest('.delete-entry')){state.items=state.items.filter(x=>x.id!==item.id);expandedIds.delete(item.id);persist();say('Replacement deleted.');}});
+  byId('list').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.shortcut-label,.preview')){e.preventDefault();const row=e.target.closest('.entry');if(row)toggleEntry(row.dataset.id);}});
+  byId('editExpansion').addEventListener('input',updateExpansionCount);byId('saveEdit').addEventListener('click',saveEditor);byId('cancelEdit').addEventListener('click',closeEditor);
+  byId('editBackdrop').addEventListener('click',e=>{if(e.target===byId('editBackdrop'))closeEditor();});byId('changesBackdrop').addEventListener('click',e=>{if(e.target===byId('changesBackdrop'))byId('changesBackdrop').classList.remove('open');});byId('closeChanges').addEventListener('click',()=>byId('changesBackdrop').classList.remove('open'));
+  document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'&&document.activeElement.matches('.preview')){e.preventDefault();selectText(document.activeElement);}if(e.key==='Escape'){closeEditor();byId('changesBackdrop').classList.remove('open');closeDropOverlay();}});
+  const dropOverlay=byId('dropOverlay');
+  function resetImportChoices(){byId('dropIcon').hidden=false;byId('dropTitle').textContent='Drop file to import';byId('dropHint').textContent='Drop a replacement plist or manager catalog here.';byId('importChoices').hidden=true;}
+  function closeDropOverlay(){pendingImport=null;dropOverlay.classList.remove('open');dropOverlay.setAttribute('aria-hidden','true');resetImportChoices();}
+  byId('closeDrop').addEventListener('click',closeDropOverlay);
+  byId('overrideImport').addEventListener('click',()=>applyImport('override'));
+  byId('mergeImport').addEventListener('click',()=>applyImport('merge'));
+  byId('saveOverrideImport').addEventListener('click',()=>applyImport('save-override'));
+  dropOverlay.addEventListener('click',e=>{if(e.target===dropOverlay)closeDropOverlay();});
+  document.addEventListener('dragenter',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();pendingImport=null;resetImportChoices();dropOverlay.classList.add('open');dropOverlay.setAttribute('aria-hidden','false');}});
+  document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
+  document.addEventListener('dragleave',e=>{if(e.dataTransfer?.types.includes('Files')&&(e.clientX<=0||e.clientY<=0||e.clientX>=window.innerWidth||e.clientY>=window.innerHeight))closeDropOverlay();});
+  document.addEventListener('dragend',closeDropOverlay);
+  document.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length){e.preventDefault();const file=e.dataTransfer.files[0];closeDropOverlay();importFile(file);}});
+  const backToTopButtons=[byId('backToTopLeft'),byId('backToTop')];
+  const updateBackToTop=()=>{for(const button of backToTopButtons)button.hidden=window.scrollY<320;};
+  window.addEventListener('scroll',updateBackToTop,{passive:true});
+  for(const button of backToTopButtons)button.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+  updateBackToTop();
+  render();byId('list').querySelector('.preview')?.focus({preventScroll:true});
+})();
+</script>
+</body>
+</html>
