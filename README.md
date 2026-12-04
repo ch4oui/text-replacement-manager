@@ -1,32 +1,29 @@
 # Text Replacement Manager
 
-A static browser app for editing macOS text replacements. The example catalog loads first. No framework, build step, account, or app server is required.
+I’m a big fan of text replacement and use it heavily. Short triggers save me from typing the same things over and over. They work a bit like tiny functions: type a few characters, get a symbol, phrase, or whole block of text. If you use text replacement to speed up your own workflow, this is for you.
 
-## What the app stores
+This is a small browser app for browsing, editing, and moving macOS text replacements. Open `index.html` in your browser to use it.
 
-The app saves each visitor's catalog in that browser's local storage. It has no feature that uploads replacement text to a server. The 21 starter examples are embedded in `index.html`, so visitors can inspect and copy them. The starter set intentionally includes a contact example with an email address.
+## Bring in your list
 
-A catalog saved from the Desktop copy may not appear when the hosted site opens. Browsers keep local storage separate by site address. Use **Save catalog (JSON)** to keep a catalog file and import it where needed.
+Use **Import file** to load a plist or a saved JSON catalog. You can also drag a replacement list directly from macOS Text Replacements into the app.
 
-## Use the app
+- **Merge / union** adds new shortcuts and keeps the current entry when a shortcut already exists.
+- **Override** replaces the catalog saved in this browser.
+- **Save current & override** downloads a JSON copy of the current catalog, then replaces it.
 
-1. Open `index.html` locally or open the GitHub Pages site.
-2. Edit a shortcut, expansion, or note. Changes save in the current browser.
-3. Import a list with **Import file**. On the author's Mac, dragging the list directly from macOS Text Replacements into the page also worked.
-4. Choose an import action:
-   - **Merge / union** adds new shortcuts and keeps the current browser entry when a shortcut matches.
-   - **Override** replaces the browser catalog with the imported list.
-   - **Save current & override** downloads the current catalog as JSON, then replaces it.
-5. Choose **Export macOS .plist** to download a plist for macOS Settings.
+Use **Export macOS .plist** to make a file for System Settings. On my Mac, importing that file merged the entries: existing shortcuts stayed, matching shortcuts were not overwritten, and entries missing from the file were not deleted. That’s what I observed on my setup.
 
-## Importing into macOS Settings
+## Your catalog
 
-On the author's Mac, dragging the exported plist into **System Settings → Keyboard → Text Replacements** merged the list. Existing shortcuts stayed; matching shortcuts were not overwritten, and shortcuts missing from the plist were not deleted. To replace the Mac's whole list, remove its existing rows in Settings before importing. This behavior is based on the author's test and may vary across macOS versions.
+The app saves edits in your browser and does not upload them. Browser storage is separate for each site address, so a catalog edited from a local file will not automatically appear on the hosted site. Use **Save catalog (JSON)** to keep a copy or move your catalog.
 
-## Length warning
+The example shortcuts are part of this public project. Edit or remove them to make the catalog yours.
 
-Red word and character counts are soft warnings from the author's import experience. They appear at 200 words or 1,950 characters. They do not block editing or export.
+## A note on length
+
+The word and character counts turn red at 200 words or 1,950 characters. This is a soft warning from my own import experience; the app does not block longer text.
 
 ## License
 
-The MIT License applies to the app and all 21 included example entries. This includes the sample prompts and contact example.
+The app and its example entries are available under the MIT License.
