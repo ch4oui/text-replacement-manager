@@ -330,7 +330,11 @@
   }
   function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
   function plistFor(items){
-    const rows=items.map(x=>`\t<dict>\n\t\t<key>phrase</key>\n\t\t<string>${xmlEscape(x.with)}</string>\n\t\t<key>shortcut</key>\n\t\t<string>${xmlEscape(x.replace)}</string>\n\t</dict>`).join('\n');
+    const rows=[];
+    for(const x of items){
+      if(typeof x?.replace!=='string'||typeof x?.with!=='string')throw new Error('A replacement is missing its shortcut or expansion.');
+      rows.push(`\t<dict>\n\t\t<key>phrase</key>\n\t\t<string>${xmlEscape(x.with)}</string>\n\t\t<key>shortcut</key>\n\t\t<string>${xmlEscape(x.replace)}</string>\n\t</dict>`);
+    }
     return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<array>\n${rows}\n</array>\n</plist>\n`;
   }
   function showChanges(){
@@ -340,8 +344,12 @@
     byId('changesBackdrop').classList.add('open');
   }
   function exportPlist(){
-    const dup=duplicateIds();if(state.items.some(x=>dup.has(x.id))){alert('Two entries share a shortcut. Resolve duplicate triggers before exporting.');return;}
-    const xml=plistFor(state.items);download('Text-Replacements-Import.plist',xml,'application/xml;charset=utf-8');say(`Exported ${state.items.length} replacements.`);
+    const items=[...state.items];
+    try{
+      const xml=plistFor(items),exportedCount=(xml.match(/<dict>/g)||[]).length;
+      if(exportedCount!==items.length)throw new Error(`Created ${exportedCount} entries from ${items.length} replacements.`);
+      download('Text-Replacements-Import.plist',xml,'application/xml;charset=utf-8');say(`Exported ${exportedCount} replacements.`);
+    }catch(error){alert(`Could not export every replacement.\n\n${error.message}`);}
   }
   function exportCatalog(){
     const c=getChanges();const payload={format:'text-replacement-manager',version:1,exportedAt:new Date().toISOString(),items:state.items,baseline:state.baseline,changeReport:{added:c.added,edited:c.edited,removed:c.removed}};
